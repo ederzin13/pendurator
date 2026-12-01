@@ -2,9 +2,22 @@ import { sen } from "@/assets/fonts/custom-font";
 import { colors } from "@/constants/Colors";
 import { spacing } from "@/constants/Spacing";
 import { typo } from "@/constants/Typography";
-import AntDesign from "@expo/vector-icons/AntDesign";
-import FontAwesome from "@expo/vector-icons/FontAwesome";
-import { StyleSheet, Text, TextInput, View } from "react-native";
+import React, { ComponentType, ReactElement } from "react";
+import {
+  StyleProp,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  ViewStyle,
+} from "react-native";
+
+type IconProps = {
+  name: string;
+  size?: number;
+  color?: string;
+  style?: StyleProp<ViewStyle>;
+};
 
 type FormInputProps = {
   label: string;
@@ -13,6 +26,10 @@ type FormInputProps = {
   value: string;
   keyboardType?: "number-pad" | "email-address" | "default";
   isPassword?: boolean;
+  icon?: ComponentType<IconProps> | ReactElement<IconProps>;
+  full?: boolean;
+  height?: number;
+  multiline?: boolean;
   onChangeText?: (text: string) => void;
 };
 
@@ -23,28 +40,38 @@ export default function FormInput({
   value,
   keyboardType = "default",
   isPassword,
+  icon,
+  full = false,
+  height,
+  multiline = false,
   onChangeText,
 }: FormInputProps) {
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, full && styles.containerFull]}>
       <Text style={styles.label}>{label}</Text>
 
-      <View style={styles.input}>
-        {!isPassword ? (
-          <FontAwesome
-            name="at"
-            size={typo.h3}
-            color={colors.light.placeholder}
-          />
-        ) : (
-          <AntDesign
-            name="lock"
-            size={typo.h3}
-            color={colors.light.placeholder}
-          />
-        )}
+      <View
+        style={[
+          styles.input,
+          full && styles.inputFull,
+          height !== undefined && { height },
+          multiline && styles.inputMultiline,
+        ]}
+      >
+        {icon &&
+          (React.isValidElement(icon)
+            ? React.cloneElement(icon, {
+                size: typo.h3,
+                color: colors.light.placeholder,
+              })
+            : React.createElement(icon, {
+                name: isPassword ? "lock" : "at",
+                size: typo.h3,
+                color: colors.light.placeholder,
+              }))}
 
         <TextInput
+          style={[styles.textInput, multiline && styles.textInputMultiline]}
           placeholder={placeholder}
           placeholderTextColor={colors.light.placeholder}
           onChangeText={onChangeText}
@@ -53,7 +80,9 @@ export default function FormInput({
           secureTextEntry={isPassword}
           autoCapitalize="none"
           autoCorrect={false}
-        ></TextInput>
+          multiline={multiline}
+          textAlignVertical={multiline ? "top" : "center"}
+        />
 
         {error && <Text style={styles.error}>This field is mandatory!</Text>}
       </View>
@@ -64,6 +93,10 @@ export default function FormInput({
 const styles = StyleSheet.create({
   container: {
     gap: 8,
+  },
+
+  containerFull: {
+    width: "100%",
   },
 
   input: {
@@ -78,6 +111,24 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     paddingLeft: 10,
     gap: spacing.gap,
+  },
+
+  inputFull: {
+    width: "100%",
+  },
+
+  inputMultiline: {
+    alignItems: "flex-start",
+    paddingTop: 12,
+  },
+
+  textInput: {
+    flex: 1,
+    height: "100%",
+  },
+
+  textInputMultiline: {
+    paddingTop: 0,
   },
 
   label: {
