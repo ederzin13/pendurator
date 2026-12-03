@@ -3,11 +3,16 @@ import { colors } from "@/constants/Colors";
 import { spacing } from "@/constants/Spacing";
 import { typo } from "@/constants/Typography";
 import FontAwesome6 from "@expo/vector-icons/FontAwesome6";
+import { router } from "expo-router";
 import { StyleSheet, Text, TouchableOpacity } from "react-native";
 
 export default function AddClient() {
+  const handlePress = () => {
+    router.push("/screens/register-client");
+  };
+
   return (
-    <TouchableOpacity style={styles.container}>
+    <TouchableOpacity style={styles.container} onPress={handlePress}>
       <Text style={styles.text}>Novo</Text>
       <FontAwesome6 name="plus" size={20} color="white" />
     </TouchableOpacity>
